@@ -51,6 +51,21 @@ def run_basic_simulation() -> None:
                 f"new_position=({delivery.package.destination.x}, {delivery.package.destination.y})"
             )
 
+    metrics, best_agent = use_case.compute_metrics(
+        initial_state.agents, deliveries_by_agent
+    )
+
+    print("\n=====> BASIC DAY METRICS")
+    for agent_id, m in metrics.items():
+        print(
+            f"- {agent_id}: packages_delivered={m.packages_delivered}, "
+            f"total_distance={m.total_distance:.2f}, efficiency={m.efficiency:.2f}, "
+            f"total_time={m.total_time:.2f}"
+        )
+
+    if best_agent is not None:
+        print(f"\nBest Agent (basic day): {best_agent}")
+
 
 def run_midday_agent_simulation() -> None:
     print("\n================= SCENARIO 2: MIDDAY AGENT A4 =================")
@@ -176,6 +191,31 @@ def run_midday_agent_simulation() -> None:
                 f"delay={delivery.delay_minutes} min, "
                 f"new_position=({delivery.package.destination.x}, {delivery.package.destination.y})"
             )
+
+    # Métricas del escenario con A4 (primera + segunda mitad)
+    combined_deliveries_by_agent = {agent.id: [] for agent in initial_state.agents}
+    for agent in initial_state.agents:
+        combined_deliveries_by_agent[agent.id].extend(
+            deliveries_by_agent.get(agent.id, [])
+        )
+        combined_deliveries_by_agent[agent.id].extend(
+            second_deliveries_by_agent.get(agent.id, [])
+        )
+
+    metrics, best_agent = use_case.compute_metrics(
+        initial_state.agents, combined_deliveries_by_agent
+    )
+
+    print("\n=====> MIDDAY AGENT METRICS")
+    for agent_id, m in metrics.items():
+        print(
+            f"- {agent_id}: packages_delivered={m.packages_delivered}, "
+            f"total_distance={m.total_distance:.2f}, efficiency={m.efficiency:.2f}, "
+            f"total_time={m.total_time:.2f}"
+        )
+
+    if best_agent is not None:
+        print(f"\nBest Agent (midday scenario): {best_agent}")
 
 
 def main() -> None:

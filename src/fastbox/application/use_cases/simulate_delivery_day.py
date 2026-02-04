@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import random
 
@@ -21,6 +21,15 @@ class InitialSimulationState:
     agents: List[Agent]
     pending_packages: List[Package]
     deliveries_by_agent: Dict[str, List[Package]]
+
+
+@dataclass
+class AgentMetrics:
+    agent_id: str
+    packages_delivered: int
+    total_distance: float
+    efficiency: float
+    total_time: float
 
 
 class SimulateDeliveryDayUseCase:
@@ -191,3 +200,45 @@ class SimulateDeliveryDayUseCase:
         )
 
         return deliveries_by_agent
+
+    def compute_metrics(
+        self,
+        agents: List[Agent],
+        deliveries_by_agent: Dict[str, List[Delivery]],
+    ) -> Tuple[Dict[str, AgentMetrics], Optional[str]]:
+        """Compute per-agent metrics and identify the best agent.
+
+        - packages_delivered: number of deliveries completed
+        - total_distance: sum of trip distances
+        - efficiency: total_distance / packages_delivered
+        - total_time: total_distance + sum of delays (bonus approximation)
+        """
+
+        metrics: Dict[str, AgentMetrics] = {}
+        best_agent_id: Optional[str] = None
+        best_efficiency: Optional[float] = None
+
+        for agent in agents:
+            deliveries = deliveries_by_agent.get(agent.id, [])
+            packages_delivered = len(deliveries)
+            total_distance = sum(float(d.distance) for d in deliveries)
+            total_delay = sum(d.delay_minutes for d in deliveries)
+            total_time = total_distance + total_delay
+            efficiency = (
+                total_distance / packages_delivered if packages_delivered else 0.0
+            )
+
+            metrics[agent.id] = AgentMetrics(
+                agent_id=agent.id,
+                packages_delivered=packages_delivered,
+                total_distance=total_distance,
+                efficiency=efficiency,
+                total_time=total_time,
+            )
+
+            if packages_delivered:
+                if best_efficiency is None or efficiency < best_efficiency:
+                    best_efficiency = efficiency
+                    best_agent_id = agent.id
+
+        return metrics, best_agent_id
