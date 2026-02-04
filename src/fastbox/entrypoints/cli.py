@@ -4,10 +4,59 @@ from fastbox.config.container import build_simulate_delivery_day_use_case
 from fastbox.config.settings import AppSettings
 
 
-def main() -> None:
+FIRST_HALF_MAX_PACKAGES_PER_AGENT = 1
+
+
+def run_basic_simulation() -> None:
+    print("\n==================== SCENARIO 1: BASIC DAY ====================")
+
     settings = AppSettings()
     use_case = build_simulate_delivery_day_use_case(settings)
+    initial_state = use_case.initialize()
 
+    assignments = use_case.assign_first_phase(initial_state)
+
+    print("\n=====> BASIC ASSIGNMENT (NO MIDDAY AGENT)")
+    for agent in initial_state.agents:
+        assigned_packages = assignments.get(agent.id, [])
+        if assigned_packages:
+            details = []
+            for package in assigned_packages:
+                warehouse = next(
+                    w for w in initial_state.warehouses if w.id == package.warehouse_id
+                )
+                distance = agent.current_location.distance_to(warehouse.location)
+                details.append(f"{package.id} (d={distance:.2f})")
+            summary = ", ".join(details)
+            desc = f"[{summary}]"
+        else:
+            desc = "no packages assigned"
+        print(f"- {agent.id}: {len(assigned_packages)} packages assigned -> {desc}")
+
+    deliveries_by_agent = use_case.simulate_second_half(initial_state, assignments)
+
+    print("\n=====> BASIC DAY DELIVERIES")
+    for agent in initial_state.agents:
+        deliveries = deliveries_by_agent.get(agent.id, [])
+        if not deliveries:
+            print(f"- {agent.id}: no deliveries")
+            continue
+
+        print(f"- {agent.id}: {len(deliveries)} deliveries")
+        for delivery in deliveries:
+            print(
+                f"    · Package {delivery.package.id} from {delivery.warehouse.id} "
+                f"total_distance={float(delivery.distance):.2f}, "
+                f"delay={delivery.delay_minutes} min, "
+                f"new_position=({delivery.package.destination.x}, {delivery.package.destination.y})"
+            )
+
+
+def run_midday_agent_simulation() -> None:
+    print("\n================= SCENARIO 2: MIDDAY AGENT A4 =================")
+
+    settings = AppSettings()
+    use_case = build_simulate_delivery_day_use_case(settings)
     initial_state = use_case.initialize()
 
     print("=====> WAREHOUSES")
@@ -39,21 +88,23 @@ def main() -> None:
         assigned_packages = assignments.get(agent.id, [])
         details = []
         for package in assigned_packages:
-            # Distancia desde la posición actual del agente hasta la bodega del paquete
-            # (coincide con la lógica de AssignmentService)
             warehouse = next(
                 w for w in initial_state.warehouses if w.id == package.warehouse_id
             )
             distance = agent.current_location.distance_to(warehouse.location)
             details.append(f"{package.id} (d={distance:.2f})")
 
-        summary = ", ".join(details) or "none"
-        print(
-            f"- {agent.id}: {len(assigned_packages)} packages assigned -> [{summary}]"
-        )
+        if details:
+            summary = ", ".join(details)
+            desc = f"[{summary}]"
+        else:
+            desc = "no packages assigned"
+        print(f"- {agent.id}: {len(assigned_packages)} packages assigned -> {desc}")
 
     deliveries_by_agent, remaining_assignments = use_case.simulate_first_half(
-        initial_state, assignments
+        initial_state,
+        assignments,
+        max_packages_per_agent=FIRST_HALF_MAX_PACKAGES_PER_AGENT,
     )
 
     print("\n=====> FIRST HALF DELIVERIES")
@@ -71,6 +122,66 @@ def main() -> None:
                 f"delay={delivery.delay_minutes} min, "
                 f"new_position=({delivery.package.destination.x}, {delivery.package.destination.y})"
             )
+
+    print("\n=====> REMAINING ASSIGNMENTS AFTER FIRST HALF")
+    for agent in initial_state.agents:
+        remaining = remaining_assignments.get(agent.id, [])
+        if remaining:
+            remaining_ids = ", ".join(p.id for p in remaining)
+            remaining_desc = f"[{remaining_ids}]"
+        else:
+            remaining_desc = "no packages remaining"
+        print(f"- {agent.id}: remaining -> {remaining_desc}")
+
+    new_agent = use_case.add_midday_agent(initial_state)
+
+    print(
+        "\n=====> NEW AGENT ARRIVED",
+        f"\n- {new_agent.id}: position=({new_agent.current_location.x}, {new_agent.current_location.y})",
+        sep="",
+    )
+
+    second_assignments = use_case.reassign_remaining_packages(
+        initial_state, remaining_assignments
+    )
+
+    print("\n=====> SECOND ASSIGNMENT (WITH A4)")
+    for agent in initial_state.agents:
+        assigned_packages = second_assignments.get(agent.id, [])
+        if assigned_packages:
+            ids_str = ", ".join(p.id for p in assigned_packages)
+            assigned_desc = f"[{ids_str}]"
+        else:
+            assigned_desc = "no packages assigned"
+        print(
+            f"- {agent.id}: {len(assigned_packages)} packages assigned -> {assigned_desc}"
+        )
+
+    second_deliveries_by_agent = use_case.simulate_second_half(
+        initial_state, second_assignments
+    )
+
+    print("\n=====> SECOND HALF DELIVERIES")
+    for agent in initial_state.agents:
+        deliveries = second_deliveries_by_agent.get(agent.id, [])
+        if not deliveries:
+            print(f"- {agent.id}: no deliveries in second half")
+            continue
+
+        print(f"- {agent.id}: {len(deliveries)} deliveries")
+        for delivery in deliveries:
+            print(
+                f"    · Package {delivery.package.id} from {delivery.warehouse.id} "
+                f"total_distance={float(delivery.distance):.2f}, "
+                f"delay={delivery.delay_minutes} min, "
+                f"new_position=({delivery.package.destination.x}, {delivery.package.destination.y})"
+            )
+
+
+def main() -> None:
+    run_basic_simulation()
+    print("\n\n" + "=" * 60 + "\n")
+    run_midday_agent_simulation()
 
 
 if __name__ == "__main__":  # pragma: no cover

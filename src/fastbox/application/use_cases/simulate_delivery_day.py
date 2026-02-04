@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, List, Tuple
 
+import random
+
 from fastbox.application.ports.repositories import AgentRepository, PackageRepository, WarehouseRepository
 from fastbox.domain.entities.agent import Agent
 from fastbox.domain.entities.delivery import Delivery
@@ -10,6 +12,7 @@ from fastbox.domain.entities.package import Package
 from fastbox.domain.entities.warehouse import Warehouse
 from fastbox.domain.services.assignment_service import AssignmentService
 from fastbox.domain.services.delivery_simulator import DeliverySimulator
+from fastbox.domain.value_objects.location import Location
 
 
 @dataclass
@@ -120,3 +123,71 @@ class SimulateDeliveryDayUseCase:
             remaining_assignments[agent.id] = agent_packages[max_packages_per_agent:]
 
         return deliveries_by_agent, remaining_assignments
+
+    def add_midday_agent(
+        self,
+        initial_state: InitialSimulationState,
+        agent_id: str = "A4",
+    ) -> Agent:
+        """Create a new agent that joins mid-day with a random starting position."""
+
+        # Posición aleatoria de ejemplo dentro de un rango razonable
+        x = random.randint(0, 100)
+        y = random.randint(0, 100)
+        location = Location(x=x, y=y)
+        new_agent = Agent(id=agent_id, current_location=location)
+
+        initial_state.agents.append(new_agent)
+        initial_state.deliveries_by_agent[new_agent.id] = []
+
+        return new_agent
+
+    def reassign_remaining_packages(
+        self,
+        initial_state: InitialSimulationState,
+        remaining_assignments: Dict[str, List[Package]],
+    ) -> Dict[str, List[Package]]:
+        """Recalculate assignments for packages not delivered after first half.
+
+        Uses all current agents (including the newly added one).
+        """
+
+        # Aplanamos los paquetes restantes de todos los agentes
+        remaining_packages: List[Package] = []
+        for packages in remaining_assignments.values():
+            remaining_packages.extend(packages)
+
+        if not remaining_packages:
+            return {agent.id: [] for agent in initial_state.agents}
+
+        warehouse_map: Dict[str, Warehouse] = {
+            warehouse.id: warehouse for warehouse in initial_state.warehouses
+        }
+
+        new_assignments = self._assignment_service.assign_packages_to_agents(
+            agents=initial_state.agents,
+            packages=remaining_packages,
+            warehouses=warehouse_map,
+        )
+
+        return new_assignments
+
+    def simulate_second_half(
+        self,
+        initial_state: InitialSimulationState,
+        assignments: Dict[str, List[Package]],
+    ) -> Dict[str, List[Delivery]]:
+        """Simulate the second half of the day delivering all remaining packages."""
+
+        warehouse_map: Dict[str, Warehouse] = {
+            warehouse.id: warehouse for warehouse in initial_state.warehouses
+        }
+
+        deliveries_by_agent = self._delivery_simulator.simulate_deliveries(
+            agents=initial_state.agents,
+            assignments=assignments,
+            warehouses=warehouse_map,
+            max_packages_per_agent=None,
+        )
+
+        return deliveries_by_agent
