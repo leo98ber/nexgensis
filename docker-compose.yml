@@ -1,0 +1,12 @@
+version: "3.9"
+services:
+  fastbox:
+    build: .
+    image: fastbox-simulator:latest
+    container_name: fastbox-simulator
+    working_dir: /app
+    command: ["fastbox"]
+    volumes:
+      - ./src:/app/src:ro
+      - ./data:/app/data:ro
+      - ./reports:/app/reports

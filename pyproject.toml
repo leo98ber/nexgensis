@@ -1,0 +1,20 @@
+[project]
+name = "fastbox-simulator"
+version = "0.1.0"
+description = "Hexagonal FastBox delivery simulator"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+# Aquí podríamos añadir extras más adelante si hace falta
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+# Directorio de código fuente
+src = "src"
+
+[project.scripts]
+fastbox = "fastbox.entrypoints.cli:main"
