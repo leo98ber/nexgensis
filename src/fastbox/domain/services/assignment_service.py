@@ -27,3 +27,22 @@ class AssignmentService:
             assignments[nearest_agent.id].append(package)
 
         return assignments
+
+    def assign_packages_with_distances(
+        self,
+        agents: List[Agent],
+        packages: List[Package],
+        warehouses: Dict[str, Warehouse],
+    ) -> Dict[str, Dict[str, float]]:
+        """Return per-agent, per-package distances to warehouse used for assignment."""
+
+        distances: Dict[str, Dict[str, float]] = {agent.id: {} for agent in agents}
+        assignments = self.assign_packages_to_agents(agents, packages, warehouses)
+
+        for agent in agents:
+            for package in assignments.get(agent.id, []):
+                warehouse = warehouses[package.warehouse_id]
+                distance = agent.current_location.distance_to(warehouse.location)
+                distances[agent.id][package.id] = distance
+
+        return distances

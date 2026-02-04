@@ -13,3 +13,4 @@ class Delivery:
     package: Package
     warehouse: Warehouse
     distance: Distance
+    delay_minutes: int

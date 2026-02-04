@@ -37,10 +37,40 @@ def main() -> None:
     print("\n=====> FIRST ASSIGNMENT (PACKAGES PER AGENT)")
     for agent in initial_state.agents:
         assigned_packages = assignments.get(agent.id, [])
-        assigned_ids = ", ".join(package.id for package in assigned_packages) or "none"
+        details = []
+        for package in assigned_packages:
+            # Distancia desde la posición actual del agente hasta la bodega del paquete
+            # (coincide con la lógica de AssignmentService)
+            warehouse = next(
+                w for w in initial_state.warehouses if w.id == package.warehouse_id
+            )
+            distance = agent.current_location.distance_to(warehouse.location)
+            details.append(f"{package.id} (d={distance:.2f})")
+
+        summary = ", ".join(details) or "none"
         print(
-            f"- {agent.id}: {len(assigned_packages)} packages assigned -> [{assigned_ids}]"
+            f"- {agent.id}: {len(assigned_packages)} packages assigned -> [{summary}]"
         )
+
+    deliveries_by_agent, remaining_assignments = use_case.simulate_first_half(
+        initial_state, assignments
+    )
+
+    print("\n=====> FIRST HALF DELIVERIES")
+    for agent in initial_state.agents:
+        deliveries = deliveries_by_agent.get(agent.id, [])
+        if not deliveries:
+            print(f"- {agent.id}: no deliveries in first half")
+            continue
+
+        print(f"- {agent.id}: {len(deliveries)} deliveries")
+        for delivery in deliveries:
+            print(
+                f"    · Package {delivery.package.id} from {delivery.warehouse.id} "
+                f"total_distance={float(delivery.distance):.2f}, "
+                f"delay={delivery.delay_minutes} min, "
+                f"new_position=({delivery.package.destination.x}, {delivery.package.destination.y})"
+            )
 
 
 if __name__ == "__main__":  # pragma: no cover
