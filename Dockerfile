@@ -13,6 +13,6 @@ RUN pip install --no-cache-dir uv
 COPY src ./src
 
 # Instalamos dependencias del proyecto en modo editable
-RUN uv pip install -e .
+RUN uv pip install --system -e .
 
 CMD ["fastbox"]

@@ -12,9 +12,8 @@ requires-python = ">=3.11"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.uv]
-# Directorio de código fuente
-src = "src"
+[tool.hatch.build.targets.wheel]
+packages = ["src/fastbox"]
 
 [project.scripts]
 fastbox = "fastbox.entrypoints.cli:main"
