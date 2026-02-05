@@ -6,7 +6,11 @@ readme = "README.md"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
-# Aquí podríamos añadir extras más adelante si hace falta
+tests = [
+  "pytest>=8.0",
+  "flake8>=7.0",
+  "isort>=5.13",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -17,3 +21,14 @@ packages = ["src/fastbox"]
 
 [project.scripts]
 fastbox = "fastbox.entrypoints.cli:main"
+
+[tool.flake8]
+max-line-length = 120
+extend-select = [
+  "E101", "E111", "E112", "E113",
+  "E201", "E202", "E203", "E221",
+  "E251", "E261", "E262", "E265",
+  "E302", "E305", "E401",
+  "W291", "W292", "W293", "W391",
+  "F401", "F403", "F821", "F841",
+]

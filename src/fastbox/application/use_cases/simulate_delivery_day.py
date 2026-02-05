@@ -1,16 +1,13 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import random
 from typing import Dict, List, Optional, Tuple
 
-import random
-
-from fastbox.application.ports.repositories import AgentRepository, PackageRepository, WarehouseRepository
+from fastbox.application.ports.repositories import (AgentRepository,
+                                                    PackageRepository,
+                                                    WarehouseRepository)
 from fastbox.application.ports.use_cases import (
-    AgentMetrics,
-    InitialSimulationState,
-    SimulateDeliveryDayUseCaseProtocol,
-)
+    AgentMetrics, InitialSimulationState, SimulateDeliveryDayUseCaseProtocol)
 from fastbox.domain.entities.agent import Agent
 from fastbox.domain.entities.delivery import Delivery
 from fastbox.domain.entities.package import Package

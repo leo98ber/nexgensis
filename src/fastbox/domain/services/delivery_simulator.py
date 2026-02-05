@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from typing import Dict, List
-
 import random
+from typing import Dict, List
 
 from fastbox.domain.entities.agent import Agent
 from fastbox.domain.entities.delivery import Delivery

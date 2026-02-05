@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from fastbox.domain.value_objects.location import Location
 from fastbox.domain.value_objects.distance import Distance
+from fastbox.domain.value_objects.location import Location
 
 
 class RoutingService:

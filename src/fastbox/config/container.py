@@ -1,15 +1,14 @@
 
 from __future__ import annotations
 
-from fastbox.application.ports.use_cases import SimulateDeliveryDayUseCaseProtocol
-from fastbox.application.use_cases.simulate_delivery_day import SimulateDeliveryDayUseCase
+from fastbox.application.ports.use_cases import \
+    SimulateDeliveryDayUseCaseProtocol
+from fastbox.application.use_cases.simulate_delivery_day import \
+    SimulateDeliveryDayUseCase
 from fastbox.config.settings import AppSettings
 from fastbox.infrastructure.persistence.json_data_source import JsonDataSource
 from fastbox.infrastructure.persistence.json_repositories import (
-    JsonAgentRepository,
-    JsonPackageRepository,
-    JsonWarehouseRepository,
-)
+    JsonAgentRepository, JsonPackageRepository, JsonWarehouseRepository)
 
 
 def build_simulate_delivery_day_use_case(
@@ -30,4 +29,3 @@ def build_simulate_delivery_day_use_case(
         warehouse_repository=warehouse_repository,
         package_repository=package_repository,
     )
-

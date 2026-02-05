@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import List
 
-from fastbox.application.ports.repositories import AgentRepository, PackageRepository, WarehouseRepository
+from fastbox.application.ports.repositories import (AgentRepository,
+                                                    PackageRepository,
+                                                    WarehouseRepository)
 from fastbox.domain.entities.agent import Agent
 from fastbox.domain.entities.package import Package
 from fastbox.domain.entities.warehouse import Warehouse

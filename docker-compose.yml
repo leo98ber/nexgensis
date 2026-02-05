@@ -10,3 +10,14 @@ services:
       - ./src:/app/src:ro
       - ./data:/app/data:ro
       - ./reports:/app/reports
+
+  fastbox-tests:
+    build: .
+    image: fastbox-simulator-tests:latest
+    container_name: fastbox-simulator-tests
+    working_dir: /app
+    command: ["pytest"]
+    volumes:
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
+      - ./data:/app/data:ro

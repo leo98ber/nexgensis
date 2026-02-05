@@ -1,0 +1,12 @@
+[flake8]
+max-line-length = 120
+exclude = migrations,__pycache__,.git,.venv
+select =
+    E101,E111,E112,E113,
+    E201,E202,E203,E221,
+    E251,E261,E262,E265,
+    E302,E305,E401,
+    W291,W292,W293,W391,
+    F401,F403,F821,F841
+ignore =
+    E203,W503

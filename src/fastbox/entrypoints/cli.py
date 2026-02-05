@@ -6,13 +6,8 @@ import json
 
 from fastbox.application.ascii_map import build_ascii_map
 from fastbox.config.container import build_simulate_delivery_day_use_case
-from fastbox.config.settings import (
-    AppSettings,
-    BEST_AGENT_CSV_PATH,
-    REPORT_JSON_PATH,
-    REPORTS_DIR,
-)
-
+from fastbox.config.settings import (BEST_AGENT_CSV_PATH, REPORT_JSON_PATH,
+                                     REPORTS_DIR, AppSettings)
 
 FIRST_HALF_MAX_PACKAGES_PER_AGENT = 1
 
