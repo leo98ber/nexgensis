@@ -8,7 +8,7 @@ from fastbox.domain.entities.warehouse import Warehouse
 
 
 class AssignmentService:
-    """Servicio de dominio: asigna paquetes a agentes"""
+    """Domain service that assigns packages to agents."""
 
     def assign_packages_to_agents(
         self,

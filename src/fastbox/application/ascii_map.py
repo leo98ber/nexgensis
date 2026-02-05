@@ -2,14 +2,14 @@ from __future__ import annotations
 
 
 def build_ascii_map(initial_state, deliveries_by_agent, width: int = 50, height: int = 25) -> str:
-    """Construye un mapa ASCII con bodegas, destinos, agentes y rutas.
+    """Builds an ASCII map with warehouses, destinations, agents, and routes.
 
-    - Eje Y con marcas 0..100 a la izquierda
-    - Eje X con marcas 0,25,50,75,100 en la parte inferior
-    - Bodegas: "W"
-    - Destinos: "*"
-    - Agentes: último carácter del id (1,2,3,4)
-    - Rutas: líneas simples entre bodega y destino (-, |, /, \)
+    - Y axis with 0..100 marks on the left
+    - X axis with 0,25,50,75,100 marks at the bottom
+    - Warehouses: "W"
+    - Destinations: "*"
+    - Agents: last character of the id (1,2,3,4)
+    - Routes: simple lines between warehouse and destination (-, |, /, \)
     """
 
     xs = [w.location.x for w in initial_state.warehouses]

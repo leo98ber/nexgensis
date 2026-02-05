@@ -128,7 +128,7 @@ class SimulateDeliveryDayUseCase(SimulateDeliveryDayUseCaseProtocol):
     ) -> Agent:
         """Create a new agent that joins mid-day with a random starting position."""
 
-        # Posición aleatoria de ejemplo dentro de un rango razonable
+        # Example random position within a reasonable range
         x = random.randint(0, 100)
         y = random.randint(0, 100)
         location = Location(x=x, y=y)
@@ -149,7 +149,7 @@ class SimulateDeliveryDayUseCase(SimulateDeliveryDayUseCaseProtocol):
         Uses all current agents (including the newly added one).
         """
 
-        # Aplanamos los paquetes restantes de todos los agentes
+        # We flattened the remaining packets from all agents
         remaining_packages: List[Package] = []
         for packages in remaining_assignments.values():
             remaining_packages.extend(packages)

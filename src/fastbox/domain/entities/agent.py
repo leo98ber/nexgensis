@@ -15,14 +15,14 @@ class Agent:
     total_distance: float = 0.0
 
     def deliver_package(self, package: Package, warehouse_location: Location) -> float:
-        # Ir a bodega
+        # Go to warehouse
         distance_to_warehouse = self.current_location.distance_to(warehouse_location)
-        # Ir a destino
+        # Go to destiny
         distance_to_destination = warehouse_location.distance_to(package.destination)
 
         total_trip = distance_to_warehouse + distance_to_destination
 
-        # Actualizar estado
+        # Update state
         self.total_distance += total_trip
         self.current_location = package.destination
         self.packages_delivered.append(package)

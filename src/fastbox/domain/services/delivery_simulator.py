@@ -12,7 +12,7 @@ from fastbox.domain.value_objects.distance import Distance
 
 
 class DeliverySimulator:
-    """Orquesta las entregas de paquetes para un conjunto de agentes."""
+    """Orchestrates package deliveries for a set of agents."""
 
     def simulate_deliveries(
         self,
