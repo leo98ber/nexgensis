@@ -6,6 +6,11 @@ from typing import Dict, List, Optional, Tuple
 import random
 
 from fastbox.application.ports.repositories import AgentRepository, PackageRepository, WarehouseRepository
+from fastbox.application.ports.use_cases import (
+    AgentMetrics,
+    InitialSimulationState,
+    SimulateDeliveryDayUseCaseProtocol,
+)
 from fastbox.domain.entities.agent import Agent
 from fastbox.domain.entities.delivery import Delivery
 from fastbox.domain.entities.package import Package
@@ -15,24 +20,7 @@ from fastbox.domain.services.delivery_simulator import DeliverySimulator
 from fastbox.domain.value_objects.location import Location
 
 
-@dataclass
-class InitialSimulationState:
-    warehouses: List[Warehouse]
-    agents: List[Agent]
-    pending_packages: List[Package]
-    deliveries_by_agent: Dict[str, List[Package]]
-
-
-@dataclass
-class AgentMetrics:
-    agent_id: str
-    packages_delivered: int
-    total_distance: float
-    efficiency: float
-    total_time: float
-
-
-class SimulateDeliveryDayUseCase:
+class SimulateDeliveryDayUseCase(SimulateDeliveryDayUseCaseProtocol):
     def __init__(
         self,
         agent_repository: AgentRepository,

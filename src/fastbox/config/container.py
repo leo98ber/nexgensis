@@ -1,9 +1,8 @@
 
 from __future__ import annotations
 
-from fastbox.application.use_cases.simulate_delivery_day import (
-    SimulateDeliveryDayUseCase,
-)
+from fastbox.application.ports.use_cases import SimulateDeliveryDayUseCaseProtocol
+from fastbox.application.use_cases.simulate_delivery_day import SimulateDeliveryDayUseCase
 from fastbox.config.settings import AppSettings
 from fastbox.infrastructure.persistence.json_data_source import JsonDataSource
 from fastbox.infrastructure.persistence.json_repositories import (
@@ -15,7 +14,7 @@ from fastbox.infrastructure.persistence.json_repositories import (
 
 def build_simulate_delivery_day_use_case(
     settings: AppSettings | None = None,
-) -> SimulateDeliveryDayUseCase:
+) -> SimulateDeliveryDayUseCaseProtocol:
     """Build the main use case wired to JSON-based repositories."""
 
     if settings is None:
