@@ -20,8 +20,16 @@ class AssignmentService:
 
         for package in packages:
             warehouse = warehouses[package.warehouse_id]
+            # Only consider agents that are not full (delivered + currently assigned)
+            available_agents = [
+                a for a in agents 
+                if len(a.packages_delivered) + len(assignments[a.id]) < a.capacity
+            ]
+            if not available_agents:
+                continue
+
             nearest_agent = min(
-                agents,
+                available_agents,
                 key=lambda a: a.current_location.distance_to(warehouse.location),
             )
             assignments[nearest_agent.id].append(package)

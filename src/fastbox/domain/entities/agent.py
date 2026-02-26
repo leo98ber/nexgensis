@@ -13,6 +13,7 @@ class Agent:
     current_location: Location
     packages_delivered: List[Package] = field(default_factory=list)
     total_distance: float = 0.0
+    capacity: int = 3
 
     def deliver_package(self, package: Package, warehouse_location: Location) -> float:
         # Go to warehouse
@@ -35,3 +36,7 @@ class Agent:
         if not self.packages_delivered:
             return 0.0
         return self.total_distance / len(self.packages_delivered)
+
+    @property
+    def is_full(self) -> bool:
+        return len(self.packages_delivered) >= self.capacity
