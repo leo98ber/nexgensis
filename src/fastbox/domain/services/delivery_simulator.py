@@ -26,7 +26,7 @@ class DeliverySimulator:
             agent_packages = assignments.get(agent.id, [])
             delivered_count = 0
             for package in agent_packages:
-                if max_packages_per_agent is not None and delivered_count >= max_packages_per_agent:
+                if agent.is_full or (max_packages_per_agent is not None and delivered_count >= max_packages_per_agent):
                     break
                 warehouse = warehouses[package.warehouse_id]
                 trip_distance = agent.deliver_package(package, warehouse.location)
